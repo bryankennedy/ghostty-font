@@ -144,10 +144,11 @@ bun test
 ## Pull requests
 
 The forge reviews each pull request. A pull request that changes only this
-file or the tests can merge with no approval, when its review is clean and
-`bun test` is green. Each change to the code waits for the owner: the tool
+file or the tests can merge with no approval, when both reviews are clean
+and `bun test` is green. Each change to the code waits for the owner: the tool
 runs on the owner's Mac. `.forgejo/CODEOWNERS` lists the paths.
 
-A second reviewer, from another model family, also reads each pull request
-and posts its review. Its verdict is in shadow mode: it does not decide a
-merge yet (INFRA-297).
+Two reviewers, from two model families, read each pull request, and each
+posts its review. A pull request merges with no approval only after both
+reviews are clean (INFRA-298). The second review comes some minutes after
+the first. Until then the status shows `review missing: codex`.
