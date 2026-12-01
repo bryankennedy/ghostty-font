@@ -51,10 +51,13 @@ with no approval.
 - The review and CI setup itself: `.forgejo/` (including
   `.forgejo/workflows/test.yml`, whose `test / *` is the required check on
   `main`), `scripts/forgejo-review.mjs`, this file, `CLAUDE.md` (its
-  pointer), `.claude/` and `.agent/`.
-- A file that a tool finds by name: a `*.config.*` file, an rc file such as
-  `.prettierrc`, an env file, `.gitattributes` (it decides what this review's
-  diff shows), and editor settings such as `.zed/` or `.vscode/`.
+  pointer), `.claude/` and `.agent/`. Also a `CODEOWNERS` file in the root
+  or in `docs/`, and all of `.gitea/`: Forgejo reads a CODEOWNERS file there
+  before the one in `.forgejo/`.
+- A file that a tool finds by name: a `*.config.*` file, a `tsconfig*.json`
+  or `jsconfig*.json`, an rc file such as `.prettierrc`, an env file,
+  `.gitattributes` (it decides what this review's diff shows), and editor
+  settings such as `.zed/` or `.vscode/`.
 
 **Tests.** `test/` has no CODEOWNERS rule on purpose: a pull request that
 adds or changes a test can merge with no approval. The review gate holds the

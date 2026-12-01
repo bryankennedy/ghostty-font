@@ -10,6 +10,12 @@
 # by owners. Forgejo never requests a review from a pull request's own
 # author, so this gates the pull requests of the agent accounts.
 #
+# Write a literal dot as [.], never with a backslash (INFRA-404). Forgejo
+# takes the backslash as its own escape character and drops it before it
+# compiles the rule. A dot with a backslash then matches any character, so
+# the rule holds more paths than it names. The test file
+# test/codeowners.test.js splits each line as Forgejo does.
+#
 # Keep three lists in step: this file, the "High" list in AGENTS.md, and the
 # rules for ghostty-font in review/lanes.yml. Each path here must also be a
 # path that the gate holds. Change them together.
@@ -23,37 +29,46 @@
 # CI and the review kit. test.yml gives the required check on main, and the
 # review workflow and its script come from the base branch, so a change here
 # changes how each later pull request is tested and reviewed.
-^\.forgejo/.*$                    @bkennedy
-^scripts/forgejo-review\.mjs$     @bkennedy
+^[.]forgejo/.*$                               @bkennedy
+^scripts/forgejo-review[.]mjs$                @bkennedy
+
+# The other places where Forgejo reads a CODEOWNERS file. It uses the first
+# one that exists, in this order: the root, docs/, .gitea/, .forgejo/. So a
+# file in one of the first three replaces this list. The gate holds the same
+# paths in each repository. test/codeowners.test.js fails when one of the
+# three exists.
+^(docs/)?CODEOWNERS$                          @bkennedy
+^[.]gitea/.*$                                 @bkennedy
 
 # Agent instructions. AGENTS.md holds the review criteria.
-^AGENTS\.md$                      @bkennedy
-^CLAUDE\.md$                      @bkennedy
-^\.claude/.*$                     @bkennedy
-^\.agent/.*$                      @bkennedy
+^AGENTS[.]md$                                 @bkennedy
+^CLAUDE[.]md$                                 @bkennedy
+^[.]claude/.*$                                @bkennedy
+^[.]agent/.*$                                 @bkennedy
 
 # What `bun install` puts on the machine: the bin entry, the files list, the
 # dependencies and the lifecycle scripts. bunfig.toml and .npmrc do not exist
 # today. Either one can point the install at another registry, so a pull
 # request that adds one is a reviewed change. The rc rule below holds .npmrc.
-^package\.json$                   @bkennedy
-^bun\.lock$                       @bkennedy
-^bunfig\.toml$                    @bkennedy
+^package[.]json$                              @bkennedy
+^bun[.]lock$                                  @bkennedy
+^bunfig[.]toml$                               @bkennedy
 
 # All of the tool's code. It runs on the owner's Mac as the owner:
 # bin/ghostty-font writes and restores the user's files and starts
 # processes, and it imports from src/. The dotfiles pin bump that takes a
 # new commit to the Mac shows a commit id, not the code. So the owner checks
 # the code here.
-^bin/.*$                          @bkennedy
-^src/.*$                          @bkennedy
+^bin/.*$                                      @bkennedy
+^src/.*$                                      @bkennedy
 
-# Files that a tool finds by name and loads: a config file, an rc file, an
-# env file. Also .gitattributes, which decides what a review diff can show,
+# Files that a tool finds by name and loads: a config file, a tsconfig or
+# jsconfig file, an rc file, an env file. Also .gitattributes, which decides what a review diff can show,
 # and editor settings, whose tasks run on the machine that opens them. The
 # gate holds the same names in each repository.
-^(.*/)?[^/]+\.config\.[^/]+$      @bkennedy
-^(.*/)?\.[^/]+rc(\.[^/]+)?$       @bkennedy
-^(.*/)?\.env[^/]*$                @bkennedy
-^(.*/)?\.gitattributes$           @bkennedy
-^(.*/)?\.(zed|vscode|idea|devcontainer)/.*$  @bkennedy
+^(.*/)?[^/]+[.]config[.][^/]+$                @bkennedy
+^(.*/)?[jt]sconfig[^/]*[.]json$               @bkennedy
+^(.*/)?[.][^/]+rc([.][^/]+)?$                 @bkennedy
+^(.*/)?[.]env[^/]*$                           @bkennedy
+^(.*/)?[.]gitattributes$                      @bkennedy
+^(.*/)?[.](zed|vscode|idea|devcontainer)/.*$  @bkennedy
