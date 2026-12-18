@@ -199,12 +199,14 @@ export function readResult(text, version = SCHEMA_VERSION) {
   // puts the message in `result`, not on stderr (INFRA-474). The message is
   // shown as a code span of at most 200 characters. Every ASCII punctuation
   // character in it becomes a numeric entity, so neither HTML nor Markdown in
-  // the message renders: no link, image, mention or code span.
+  // the message renders: no link, image, mention or code span. inertCode
+  // redacts a credential before it encodes, because the encoding hides the
+  // credential from the redact() of the finished body (INFRA-479).
   if (r.subtype === "success" && r.is_error) {
     const n = r.num_turns ?? "?";
     return {
       failure: `Claude Code returned an error after ${n} ${n === 1 ? "turn" : "turns"}: ${inertCode(r.result)}. ` +
-        "A rejected CLAUDE_CODE_OAUTH_TOKEN or a usage limit gives this; see docs/forge-ci.md, troubleshooting.",
+        "A rejected CLAUDE_CODE_OAUTH_TOKEN or a usage limit gives this; see docs/forge-ci.md in bkennedy/infrastructure, troubleshooting.",
       meta: r,
     };
   }
@@ -304,9 +306,14 @@ export const CHANGES_LINE =
 
 const htmlCode = (s) =>
   `<code>${oneLine(s).slice(0, 200).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</code>`;
-/** s as one line of at most 200 characters, in <code>, with no markup that renders. */
+/**
+ * s as one line of at most 200 characters, in <code>, with no markup that
+ * renders. The redaction comes first, on the whole line: the encoding turns
+ * each "-" and "_" into an entity, so redact() cannot find a credential in
+ * the result (INFRA-479).
+ */
 export const inertCode = (s) =>
-  `<code>${oneLine(s).slice(0, 200).replace(/[!-/:-@[-`{-~]/g, (c) => `&#${c.charCodeAt(0)};`)}</code>`;
+  `<code>${redact(oneLine(s)).slice(0, 200).replace(/[!-/:-@[-`{-~]/g, (c) => `&#${c.charCodeAt(0)};`)}</code>`;
 // How many test file paths the v2 line shows. It gives the count of the rest.
 const MAX_SHADOW_PATHS = 5;
 
